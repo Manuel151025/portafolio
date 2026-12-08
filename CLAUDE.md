@@ -95,7 +95,8 @@ portafolio/
 │   │   ├── scroll-reveal.js
 │   │   ├── navbar.js
 │   │   ├── project-slides.js     # carrusel de capturas + pie de la captura actual
-│   │   └── project-gallery.js    # galería del modal (flechas, miniaturas, teclado, swipe)
+│   │   ├── project-gallery.js    # galería del modal (flechas, miniaturas, teclado, swipe)
+│   │   └── cert-viewer.js        # visor del certificado en grande (<dialog>)
 │   ├── styles/
 │   │   ├── variables.css         # tokens (fuente única de verdad)
 │   │   ├── base.css              # reset + globales, mobile-first
@@ -107,7 +108,9 @@ portafolio/
 ├── public/
 │   ├── img/
 │   │   ├── perfil.jpg            # foto del carnet (placeholder por ahora)
-│   │   └── proyectos/            # 3 capturas por proyecto: <slug>-1..3.webp (1280x720)
+│   │   ├── proyectos/            # 3 capturas por proyecto: <slug>-1..3.webp (1280x720)
+│   │   ├── certificados/         # <slug>.webp (720px) y <slug>-full.webp (generado: gen-cert-img.mjs)
+│   │   └── logos/                # logos de emisores sin icono en simple-icons (PNG transparente)
 │   ├── cv.pdf / cv-en.pdf        # CV (generado: node scripts/gen-cv.mjs)
 │   ├── favicon.svg               # fuente del favicon (monograma M_)
 │   ├── favicon.ico               # generado: node scripts/gen-favicon.mjs
@@ -116,6 +119,7 @@ portafolio/
 │   ├── gen-cv.mjs                # CV ES/EN: contenido + diseño; --keep-html para depurar
 │   ├── cv-foto.jpg               # foto a color del CV
 │   ├── gen-og.mjs                # imagen Open Graph (public/img/og-image.png)
+│   ├── gen-cert-img.mjs          # imagen de un certificado: <slug> <código Coursera | imagen local>
 │   └── gen-favicon.mjs
 ├── Dockerfile                    # multi-stage: build Astro + nginx
 ├── .dockerignore
@@ -131,7 +135,7 @@ portafolio/
 3. **Sobre mí** (01) — párrafo + workflow con IA + cuatro áreas de enfoque.
 4. **Stack** (02) — tarjetas de tecnología agrupadas por categoría.
 5. **Proyectos** (03) — una fila por proyecto desde `projects.js`: captura enmarcada con carrusel a un lado y texto con tres cifras al otro; las filas pares invierten el lado. En móvil se apilan.
-6. **Formación** (04) — estudios como línea de tiempo y certificaciones como credenciales con talón, desde `formacion.js`.
+6. **Formación** (04) — desde `formacion.js`. Arriba, **Certificaciones**: las terminadas en tarjetas con la imagen del certificado (al tocarla se abre en grande; línea perforada con muescas entre imagen y texto, el lenguaje del carnet) y las que siguen en curso en una fila compacta de borde punteado. Abajo, **Educación** como línea de tiempo (horizontal desde 900 px). Decisión de Manuel, 8 dic 2026.
 7. **Contacto** (05) — formulario, redes y estado.
 8. **Footer** — copyright, links rápidos.
 
@@ -186,11 +190,12 @@ Solo van los proyectos **en producción** que mejor muestran el trabajo (decisi�
 - **Fuera a propósito:** Diplomado en Ofimática (Academia Nacional de Sistemas, 2023): no suma para un cargo de desarrollo.
 - Los PDF originales están en `C:\Users\manue\Documents\DOCUMENTOS MANUEL` (junto a documentos personales: cédula, antecedentes… no abrir más que los certificados). Los códigos de verificación del SENA llevan la cédula: no publicarlos.
 - **El sitio y el CV no hablan de la búsqueda de empresa** (decisión de Manuel, 12 nov 2026): nada de "aprendiz SENA", "etapa productiva", etapa lectiva, duración (6 meses), modalidad (contrato de aprendizaje, pasantía…), "disponible para…" ni "busco empresa". Solo formación, proyectos, stack y certificaciones; el SENA aparece únicamente como institución en Formación y en los proyectos. Contexto (no publicarlo): terminó la etapa lectiva y su etapa productiva de 6 meses puede empezar desde el 11 nov 2026.
-- **Certificaciones:** Certificado Profesional de Google AI (Google · Coursera) — completado el 11 de nov de 2026 (8 cursos), con verificación pública en https://www.coursera.org/verify/professional-cert/H1LCXVM8XO2D. Redes y Seguridad — SENA, 40 horas, oct 2024 (completado). En curso: Ciberseguridad de Google y Análisis de Datos de Google (8 cursos cada uno; en el CV van juntos en una línea por espacio). Cada credencial lleva `icono` (simple-icons) o `logo` (PNG con fondo transparente en `public/img/logos/`, pintado como máscara en el gris del talón para respetar "único color"; el del SENA salió de la imagen que mandó Manuel), y `carga` ({ valor, unidad }: cursos u horas).
-- Al terminar un certificado: actualizar `formacion.js` (fecha, estado y enlace `credencial`), el bloque `certs` de `scripts/gen-cv.mjs` (su `link`) y regenerar el CV. El enlace es la dirección `coursera.org/verify/…` que Coursera imprime en el certificado; si Manuel pasa un enlace corto (`share.google/…`), seguirlo y confirmar que abre su certificado antes de usarlo.
+- **Certificaciones** (terminadas primero, la más reciente arriba): Certificado Profesional de Ciberseguridad de Google (Google · Coursera) — completado el 8 de dic de 2026 (8 cursos), verificación en https://www.coursera.org/verify/professional-cert/V5YOP1ZWQGQJ. Certificado Profesional de Google AI (Google · Coursera) — completado el 11 de nov de 2026 (8 cursos), verificación en https://www.coursera.org/verify/professional-cert/H1LCXVM8XO2D. Redes y Seguridad — SENA, 40 horas, oct 2024 (completado). En curso: Análisis de Datos de Google (8 cursos). Cada certificación lleva `imagen` ({ slug, ancho, alto }, o null si sigue en curso), `icono` (simple-icons) o `logo` (PNG con fondo transparente en `public/img/logos/`, pintado como máscara en el gris del talón para respetar "único color"; el del SENA salió de la imagen que mandó Manuel), y `carga` ({ valor, unidad }: cursos u horas).
+- **Imágenes de certificados:** las de Coursera salen de la imagen pública que Coursera genera para cada certificado (`node scripts/gen-cert-img.mjs <slug> <código>`, el código es el final de `coursera.org/verify/professional-cert/…`). La del SENA (Redes y Seguridad) se hizo del PDF con la cédula y el código de verificación tapados con recuadros opacos antes de pasarla a imagen: cualquier diploma con cédula se publica así, nunca con el número visible.
+- Al terminar un certificado: generar su imagen, actualizar `formacion.js` (fecha, estado, `imagen` y enlace `credencial`), el bloque `certs` de `scripts/gen-cv.mjs` (su `link`) y regenerar el CV. El enlace es la dirección `coursera.org/verify/…` que Coursera imprime en el certificado; si Manuel pasa un enlace corto (`share.google/…`), seguirlo y confirmar que abre su certificado antes de usarlo.
 
 ### CV (scripts/gen-cv.mjs)
-Una página carta, ES y EN. Abre igual que el hero (estado, rol, nombre) y su columna oscura repite el carnet (cabecera `SOFTWARE DEV · DEV-2026`, foto, QR al portafolio). Lleva las tipografías del sitio embebidas (devDependencies `@fontsource/*`). Contenido: perfil, tres cifras (3 motores OCR · 386 pruebas · 8 cursos de Google AI; "2 sistemas en producción" ya va en la píldora), los mismos dos proyectos, certificaciones y educación. Si el contenido se pasa de una página, Chrome empuja el QR y el pie a una segunda: recortar texto, no bajar la letra.
+Una página carta, ES y EN. Abre igual que el hero (estado, rol, nombre) y su columna oscura repite el carnet (cabecera `SOFTWARE DEV · DEV-2026`, foto, QR al portafolio). Lleva las tipografías del sitio embebidas (devDependencies `@fontsource/*`). Contenido: perfil, tres cifras (3 motores OCR · 386 pruebas · 2 certificados profesionales de Google; "2 sistemas en producción" ya va en la píldora), los mismos dos proyectos, certificaciones y educación. En Certificaciones, el enlace de verificación va en la misma línea del emisor y la fecha (sin "8 cursos", para que quepa) y no hay línea de descripción: así entran los cuatro sin pasar de una página. Si el contenido se pasa de una página, Chrome empuja el QR y el pie a una segunda: recortar texto, no bajar la letra.
 
 El CV se regenera con el mismo nombre de archivo, así que no puede quedar en la caché del navegador: `Hero.astro` enlaza cada PDF con la huella de su contenido (`/cv.pdf?v=…`, calculada al compilar; `cv-viewer.js` la lee del `<dialog>`) y `nginx.conf` deja los PDF fuera de la caché de 30 días.
 
@@ -220,7 +225,8 @@ El CV se regenera con el mismo nombre de archivo, así que no puede quedar en la
 - [x] CV en PDF (`public/cv.pdf` y `public/cv-en.pdf`): se edita y regenera con `node scripts/gen-cv.mjs`.
 - [x] Capturas de proyectos (`public/img/proyectos/`): 3 por proyecto, con datos de demostración o inventados (nunca datos reales).
 - [x] Enlace de verificación del Certificado Profesional de Google AI: puesto en `src/data/formacion.js` (`credencial`) y en el CV.
-- [ ] Al terminar Ciberseguridad y Análisis de Datos de Google: pasarlos a "Completado" en el sitio y en el CV.
+- [x] Ciberseguridad de Google: completado (8 dic 2026), con imagen en el sitio y enlace en el CV.
+- [ ] Al terminar Análisis de Datos de Google: `node scripts/gen-cert-img.mjs analisis-de-datos <código>`, pasarlo a "Completado" en `formacion.js` (arriba, con `imagen` y `credencial`) y en el CV (con `link`; la cifra pasaría a "3 certificados profesionales de Google"), y regenerar el CV.
 - [ ] Terminar Proyecto Offline y SeguimientoSENA → cuando estén en producción y con demo abierta, devolverlos a `projects.js`.
 - [ ] BreadControl se va a reestructurar (dic 2026 o antes): quedará solo el inventario de la panadería y se quita el portal de aprendices. Cuando esté publicada, rehacer en `projects.js` y en el CV la descripción, las cifras (10 módulos, 19 tablas) y las 3 capturas. Las fechas del CV ("2025 – Presente") siguen sin confirmar: el primer commit del repo es de junio de 2026.
 

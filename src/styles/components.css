@@ -1234,7 +1234,7 @@
 }
 
 /* ============================================================
-   Formación: línea de tiempo + credenciales
+   Formación: certificaciones (tarjetas) + línea de tiempo
    ============================================================ */
 .formacion__label {
   margin-bottom: var(--space-lg);
@@ -1323,30 +1323,40 @@
   box-shadow: 0 0 var(--space-xs) var(--status-live);
 }
 
-/* ---------- Certificaciones: credenciales con talón ---------- */
-.credentials {
+/* ---------- Certificaciones: tarjetas con la imagen del certificado ---------- */
+/* Columnas automáticas: 1, 2 o 3 según el ancho, y si hay pocas
+   terminadas se reparten todo el ancho. */
+.certs {
   display: grid;
-  gap: var(--space-md);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: var(--space-lg);
 }
 
-.credential {
-  --stub: 4.75rem; /* ancho del talón */
+/* Cada tarjeta mide su propio ancho: la altura de la imagen y la posición
+   de las muescas salen de él (cqi), así coinciden sin JavaScript. */
+.certs__item {
+  container-type: inline-size;
+}
+
+.cert {
+  --media-h: calc(100cqi * 0.68); /* alto de la imagen */
   --notch: var(--space-xs); /* radio de la muesca */
   --edge: var(--color-border);
-  display: grid;
-  grid-template-columns: var(--stub) minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
   background-color: var(--color-surface);
   /* Anillo de 1px alrededor de cada muesca (continúa el borde) */
   background-image:
     radial-gradient(
-      circle at var(--stub) -1px,
+      circle at -1px var(--media-h),
       transparent calc(var(--notch) - 0.5px),
       var(--edge) var(--notch),
       var(--edge) calc(var(--notch) + 1px),
       transparent calc(var(--notch) + 1.5px)
     ),
     radial-gradient(
-      circle at var(--stub) calc(100% + 1px),
+      circle at calc(100% + 1px) var(--media-h),
       transparent calc(var(--notch) - 0.5px),
       var(--edge) var(--notch),
       var(--edge) calc(var(--notch) + 1px),
@@ -1354,33 +1364,103 @@
     );
   border: 1px solid var(--edge);
   border-radius: var(--radius-lg);
-  /* Muescas de ticket donde el talón se separa del cuerpo */
+  /* Muescas de credencial donde la imagen se separa del cuerpo */
   -webkit-mask:
-    radial-gradient(circle var(--notch) at calc(var(--stub) + 1px) 0, transparent 97%, #000) top / 100% 51% no-repeat,
-    radial-gradient(circle var(--notch) at calc(var(--stub) + 1px) 100%, transparent 97%, #000) bottom / 100% 51% no-repeat;
+    radial-gradient(circle var(--notch) at 0 calc(var(--media-h) + 1px), transparent 97%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--notch) at 100% calc(var(--media-h) + 1px), transparent 97%, #000) right / 51% 100% no-repeat;
   mask:
-    radial-gradient(circle var(--notch) at calc(var(--stub) + 1px) 0, transparent 97%, #000) top / 100% 51% no-repeat,
-    radial-gradient(circle var(--notch) at calc(var(--stub) + 1px) 100%, transparent 97%, #000) bottom / 100% 51% no-repeat;
+    radial-gradient(circle var(--notch) at 0 calc(var(--media-h) + 1px), transparent 97%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--notch) at 100% calc(var(--media-h) + 1px), transparent 97%, #000) right / 51% 100% no-repeat;
   transition: transform var(--transition-base);
 }
 
-.credential:hover {
+.cert:hover {
   --edge: var(--glow-strong);
   transform: translateY(-2px);
 }
 
-.credential__stub {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-xs);
-  padding: var(--space-md) var(--space-xs);
-  color: var(--color-text-secondary);
-  border-right: 1px dashed var(--edge);
+/* La imagen, como un documento sobre la mesa. Es un botón: abre el visor. */
+.cert__media {
+  position: relative;
+  display: grid;
+  /* Celda de tamaño definido: así max-height: 100% de la imagen se mide
+     contra el marco y no contra la imagen misma. */
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  flex-shrink: 0;
+  width: 100%;
+  height: var(--media-h);
+  padding: var(--space-md);
+  overflow: hidden;
+  border-radius: calc(var(--radius-lg) - 1px) calc(var(--radius-lg) - 1px) 0 0;
+  background: radial-gradient(
+    120% 120% at 30% 20%,
+    var(--color-surface-2),
+    var(--color-bg)
+  );
 }
 
-.credential__icon {
+button.cert__media {
+  cursor: zoom-in;
+}
+
+/* El anillo de foco va por dentro: la tarjeta recorta lo que sobresale */
+.cert__media:focus-visible {
+  outline-offset: -4px;
+}
+
+.cert__img {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: var(--space-2xs);
+  box-shadow: var(--shadow-md);
+  transition: transform var(--transition-slow);
+}
+
+.cert__media:hover .cert__img {
+  transform: scale(1.03);
+}
+
+.cert__zoom {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  display: grid;
+  place-items: end center;
+  padding-bottom: var(--space-md);
+  opacity: 0;
+  transition: opacity var(--transition-base);
+}
+
+.cert__zoom-pill {
+  padding: 0.45rem 0.9rem;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+  color: var(--color-text);
+  background-color: rgba(20, 20, 23, 0.78);
+  border: 1px solid var(--glow-strong);
+  border-radius: var(--radius-full);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transform: translateY(6px);
+  transition: transform var(--transition-slow);
+}
+
+.cert__media:hover .cert__zoom,
+.cert__media:focus-visible .cert__zoom {
+  opacity: 1;
+}
+
+.cert__media:hover .cert__zoom-pill,
+.cert__media:focus-visible .cert__zoom-pill {
+  transform: none;
+}
+
+.cert__mark {
   display: grid;
   place-items: center;
   width: 2.5rem;
@@ -1388,22 +1468,16 @@
   background-color: var(--color-surface-2);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  transition: color var(--transition-fast);
 }
 
-.credential:hover .credential__icon {
-  color: var(--color-text);
-}
-
-.credential__icon svg {
+.cert__mark svg {
   width: 1.25rem;
   height: 1.25rem;
 }
 
-/* Emisor sin logo en simple-icons (p. ej. SENA): su PNG transparente hace
-   de máscara y se pinta con el color del talón, igual que los iconos. */
-.credential__logo {
-  /* Un poco más grande que los iconos: el logo tiene más detalle. */
+/* Emisor sin icono en simple-icons (p. ej. SENA): su PNG transparente hace
+   de máscara y toma el color del texto, igual que los iconos. */
+.cert__logo {
   width: 1.5rem;
   height: 1.5rem;
   background-color: currentColor;
@@ -1411,25 +1485,17 @@
   mask: var(--logo) center / contain no-repeat;
 }
 
-.credential__count {
-  font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
-  white-space: nowrap;
-}
-
-.credential__count b {
-  font-weight: var(--fw-medium);
-  color: var(--color-text);
-}
-
-.credential__body {
+/* Cuerpo, separado de la imagen por la línea perforada */
+.cert__body {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: var(--space-xs);
-  padding: var(--space-md);
+  padding: var(--space-md) var(--space-lg) var(--space-lg);
+  border-top: 1px dashed var(--edge);
 }
 
-.credential__top {
+.cert__top {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1437,7 +1503,7 @@
   gap: var(--space-xs) var(--space-sm);
 }
 
-.credential__issuer {
+.cert__issuer {
   font-family: var(--font-mono);
   font-size: var(--fs-2xs);
   text-transform: uppercase;
@@ -1445,50 +1511,155 @@
   color: var(--color-text-secondary);
 }
 
-.credential__title {
+.cert__title {
   font-size: var(--fs-md);
   font-weight: var(--fw-semibold);
   line-height: var(--lh-snug);
 }
 
-.credential__detail {
+.cert__detail {
   font-size: var(--fs-sm);
   line-height: var(--lh-normal);
   color: var(--color-text-secondary);
 }
 
-.credential__link {
+/* Objetivo táctil de 44px sin separar el enlace del texto: la caja
+   sobresale lo mismo que su relleno, y el anillo de foco va por dentro.
+   margin-top: auto lo baja al pie para alinear las tarjetas de una fila. */
+.cert__link {
   display: inline-flex;
   align-items: center;
   align-self: flex-start;
   gap: 0.35rem;
-  /* Objetivo táctil de 44px sin separar el enlace del texto: la caja
-     sobresale lo mismo que su relleno, y el anillo de foco se dibuja por
-     dentro para no pisar el párrafo de arriba. */
   min-height: 2.75rem;
   padding-inline: var(--space-sm);
-  margin: calc(-1 * var(--space-xs)) calc(-1 * var(--space-sm));
+  margin: auto calc(-1 * var(--space-sm)) calc(-1 * var(--space-xs));
   font-family: var(--font-mono);
   font-size: var(--fs-sm);
   color: var(--color-text-secondary);
+  transition: color var(--transition-fast);
 }
 
-.credential__link:hover {
+.cert__link:hover {
   color: var(--color-text);
 }
 
-.credential__link:focus-visible {
+.cert__link:focus-visible {
   outline-offset: calc(-1 * var(--space-2xs));
 }
 
-@media (min-width: 560px) {
-  .credential {
-    --stub: 5.5rem;
+/* ---------- Certificaciones en curso: fila compacta ---------- */
+.formacion__sublabel {
+  margin: var(--space-xl) 0 var(--space-md);
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+  color: var(--color-text-secondary);
+}
+
+.certs-wip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: var(--space-md);
+}
+
+/* Borde punteado: un certificado que todavía no existe */
+/* En móvil la píldora baja bajo el texto; desde 480px va a la derecha. */
+.cert-wip {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-md);
+  height: 100%;
+  padding: var(--space-md);
+  color: var(--color-text-secondary);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-lg);
+  transition:
+    color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.cert-wip:hover {
+  color: var(--color-text);
+  border-color: var(--glow-strong);
+}
+
+.cert-wip__text {
+  display: grid;
+  gap: var(--space-2xs);
+}
+
+.cert-wip .badge {
+  grid-column: 2;
+  justify-self: start;
+}
+
+@media (min-width: 480px) {
+  .cert-wip {
+    grid-template-columns: auto minmax(0, 1fr) auto;
   }
 
-  .credential__body {
-    padding: var(--space-md) var(--space-lg);
+  .cert-wip .badge {
+    grid-column: auto;
   }
+}
+
+.cert-wip__title {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-snug);
+  color: var(--color-text);
+}
+
+/* ---------- Visor del certificado en grande (reutiliza .tech-dialog) ---------- */
+/* Doble clase: .tech-dialog se declara más abajo y fija 23rem. */
+.tech-dialog.cert-dialog {
+  max-width: 64rem;
+}
+
+.cert-dialog__inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.cert-dialog__title {
+  padding-right: 3rem;
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  line-height: var(--lh-snug);
+}
+
+.cert-dialog__img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: calc(100dvh - 12rem);
+  margin-inline: auto;
+  border-radius: var(--space-2xs);
+}
+
+.cert-dialog__verify {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 0.35rem;
+  min-height: 2.75rem;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--color-text-secondary);
+  transition: color var(--transition-fast);
+}
+
+.cert-dialog__verify[hidden] {
+  display: none;
+}
+
+.cert-dialog__verify:hover {
+  color: var(--color-text);
 }
 
 /* ============================================================

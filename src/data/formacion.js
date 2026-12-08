@@ -10,16 +10,21 @@
  *                    en el gris del talón; usa uno de los dos y deja el otro
  *                    en null),
  *                    carga ({ valor, unidad }: cursos u horas),
+ *                    imagen ({ slug, ancho, alto } de la imagen del
+ *                    certificado en /img/certificados/, o null si sigue en
+ *                    curso; la genera scripts/gen-cert-img.mjs),
  *                    estado ("Completado" | "En curso"), detalle (o null),
  *                    credencial (enlace de verificación, o null)
  *
- * Al terminar un certificado: pon su fecha, cambia el estado a "Completado"
- * y pega en `credencial` su dirección pública de verificación, la que
- * Coursera imprime en el certificado (coursera.org/verify/…). El mismo
- * enlace va en el CV (scripts/gen-cv.mjs).
+ * Al terminar un certificado: pon su fecha, cambia el estado a "Completado",
+ * pega en `credencial` su dirección pública de verificación, la que
+ * Coursera imprime en el certificado (coursera.org/verify/…), y genera su
+ * imagen con  node scripts/gen-cert-img.mjs <slug> <código>. El mismo
+ * enlace va en el CV (scripts/gen-cv.mjs). Las terminadas van primero.
  *
  * Los certificados del SENA se verifican con un código que lleva la cédula:
- * ese código no se publica (ni aquí ni en el CV).
+ * ese código no se publica (ni aquí ni en el CV), y en la imagen del
+ * diploma la cédula y el código van tapados.
  */
 export const estudios = [
   {
@@ -47,12 +52,27 @@ export const estudios = [
 
 export const certificaciones = [
   {
+    titulo: "Certificado Profesional de Ciberseguridad de Google",
+    emisor: "Google · Coursera",
+    fecha: "Dic 2026",
+    icono: "simple-icons:google",
+    logo: null,
+    carga: { valor: 8, unidad: "cursos" },
+    imagen: { slug: "ciberseguridad", ancho: 1164, alto: 928 },
+    estado: "Completado",
+    detalle:
+      "Gestión de riesgos, redes y seguridad de redes, Linux y SQL, detección y respuesta a incidentes, y automatización con Python.",
+    credencial:
+      "https://www.coursera.org/verify/professional-cert/V5YOP1ZWQGQJ",
+  },
+  {
     titulo: "Certificado Profesional de Google AI",
     emisor: "Google · Coursera",
     fecha: "Nov 2026",
     icono: "simple-icons:google",
     logo: null,
     carga: { valor: 8, unidad: "cursos" },
+    imagen: { slug: "google-ai", ancho: 1164, alto: 928 },
     estado: "Completado",
     detalle:
       "Fundamentos de IA, investigación, redacción, creación de contenido, análisis de datos, y construcción y despliegue de aplicaciones con IA.",
@@ -66,19 +86,9 @@ export const certificaciones = [
     icono: null,
     logo: "/img/logos/sena.png",
     carga: { valor: 40, unidad: "horas" },
+    imagen: { slug: "redes-y-seguridad", ancho: 1162, alto: 850 },
     estado: "Completado",
     detalle: "Verificable en certificados.sena.edu.co.",
-    credencial: null,
-  },
-  {
-    titulo: "Certificado Profesional de Ciberseguridad de Google",
-    emisor: "Google · Coursera",
-    fecha: null,
-    icono: "simple-icons:google",
-    logo: null,
-    carga: { valor: 8, unidad: "cursos" },
-    estado: "En curso",
-    detalle: null,
     credencial: null,
   },
   {
@@ -88,6 +98,7 @@ export const certificaciones = [
     icono: "simple-icons:google",
     logo: null,
     carga: { valor: 8, unidad: "cursos" },
+    imagen: null,
     estado: "En curso",
     detalle: null,
     credencial: null,

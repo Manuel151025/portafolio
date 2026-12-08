@@ -200,19 +200,27 @@
 }
 
 /* ============================================================
-   Formación (asimétrico 5/7: estudios | certificaciones)
+   Formación (bloques apilados: certificaciones, luego educación)
    ============================================================ */
-.formacion__grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--space-2xl);
+.formacion__block + .formacion__block {
+  margin-top: var(--space-3xl);
 }
 
+/* Desde 900px la línea de tiempo se acuesta: tres columnas con la línea
+   arriba y el nodo de cada estudio sobre ella. */
 @media (min-width: 900px) {
-  .formacion__grid {
-    grid-template-columns: 5fr 7fr;
-    gap: var(--space-3xl);
-    align-items: start;
+  .formacion .timeline {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-xl);
+    padding-left: 0;
+    padding-top: var(--space-lg);
+    border-left: 0;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .formacion .timeline__item::before {
+    top: calc(-1 * var(--space-lg) - var(--space-2xs) - 0.5px);
+    left: 0;
   }
 }
 

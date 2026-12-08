@@ -1,12 +1,16 @@
 ---
 /**
  * Formacion.astro — Sección "Formación".
- * Izquierda: estudios como línea de tiempo. Derecha: certificaciones como
- * credenciales (talón con el emisor + cuerpo), el mismo lenguaje del carnet
- * del hero. Los datos viven en data/formacion.js. Ver CLAUDE.md §7 y §8.
+ * Arriba, las certificaciones como tarjetas con la imagen del certificado
+ * (al tocarla se abre en grande en un <dialog>, scripts/cert-viewer.js);
+ * las que siguen en curso van debajo, en una fila compacta. Abajo, los
+ * estudios como línea de tiempo (horizontal desde 900px).
+ * Los datos viven en data/formacion.js. Ver CLAUDE.md §7 y §8.
  *
- * En las credenciales, el reveal va en el <li> y el hover en el <article>:
- * así el retraso escalonado de la entrada no frena la respuesta al cursor.
+ * La tarjeta es una credencial: la imagen y el cuerpo se separan con una
+ * línea perforada y dos muescas, el mismo lenguaje del carnet del hero.
+ * El reveal va en el <li> y el hover en el <article>, para que el retraso
+ * escalonado de la entrada no frene la respuesta al cursor.
  */
 import { Icon } from "astro-icon/components";
 import { estudios, certificaciones } from "../data/formacion.js";
@@ -14,6 +18,15 @@ import { estudios, certificaciones } from "../data/formacion.js";
 /** @param {string} estado */
 const badgeDe = (estado) =>
   estado.toLowerCase().startsWith("complet") ? "badge--live" : "badge--wip";
+
+const terminadas = certificaciones.filter((cert) => cert.imagen);
+const enCurso = certificaciones.filter((cert) => !cert.imagen);
+
+/** @param {string} slug */
+const rutas = (slug) => ({
+  card: `/img/certificados/${slug}.webp`,
+  full: `/img/certificados/${slug}-full.webp`,
+});
 ---
 
 <section class="section formacion" id="formacion">
@@ -23,93 +36,158 @@ const badgeDe = (estado) =>
       <h2 class="section__title reveal-wipe">Formación</h2>
     </header>
 
-    <div class="formacion__grid">
-      <div class="formacion__col">
-        <h3 class="formacion__label reveal">Educación</h3>
-        <ol class="timeline">
-          {
-            estudios.map((estudio, i) => (
-              <li
-                class="timeline__item reveal"
-                style={`--reveal-delay: ${i * 90}ms`}
-              >
-                <p class="timeline__when">
-                  {estudio.periodo}
-                  {estudio.estado && (
-                    <span class="badge badge--wip">{estudio.estado}</span>
-                  )}
-                </p>
-                <h4 class="timeline__title">{estudio.titulo}</h4>
-                <p class="timeline__where">{estudio.entidad}</p>
-                {estudio.nota && (
-                  <p class="timeline__note">
-                    <span class="timeline__note-dot" aria-hidden="true" />
-                    {estudio.nota}
-                  </p>
-                )}
-              </li>
-            ))
-          }
-        </ol>
-      </div>
-
-      <div class="formacion__col">
-        <h3 class="formacion__label reveal">Certificaciones</h3>
-        <ul class="credentials">
-          {
-            certificaciones.map((cert, i) => (
-              <li class="reveal" style={`--reveal-delay: ${i * 90}ms`}>
-                <article class="credential">
-                  <div class="credential__stub" aria-hidden="true">
-                    <span class="credential__icon">
-                      {cert.icono ? (
-                        <Icon name={cert.icono} />
-                      ) : (
-                        <span
-                          class="credential__logo"
-                          style={`--logo: url(${cert.logo})`}
-                        />
-                      )}
+    <div class="formacion__block">
+      <h3 class="formacion__label reveal">Certificaciones</h3>
+      <ul class="certs">
+        {
+          terminadas.map((cert, i) => {
+            const img = rutas(cert.imagen.slug);
+            return (
+              <li class="certs__item reveal" style={`--reveal-delay: ${(i % 3) * 90}ms`}>
+                <article class="cert">
+                  <button
+                    class="cert__media"
+                    type="button"
+                    aria-label={`Ver en grande: ${cert.titulo}`}
+                    data-cert-open
+                    data-cert-src={img.full}
+                    data-cert-title={cert.titulo}
+                    data-cert-ancho={cert.imagen.ancho}
+                    data-cert-alto={cert.imagen.alto}
+                    data-cert-verify={cert.credencial ?? undefined}
+                  >
+                    <img
+                      class="cert__img"
+                      src={img.card}
+                      srcset={`${img.card} 720w, ${img.full} ${cert.imagen.ancho}w`}
+                      sizes="(min-width: 700px) 32rem, 100vw"
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      width={cert.imagen.ancho}
+                      height={cert.imagen.alto}
+                    />
+                    <span class="cert__zoom" aria-hidden="true">
+                      <span class="cert__zoom-pill">Ver certificado</span>
                     </span>
-                    <span class="credential__count">
-                      <b>{cert.carga.valor}</b> {cert.carga.unidad}
-                    </span>
-                  </div>
+                  </button>
 
-                  <div class="credential__body">
-                    <div class="credential__top">
-                      <p class="credential__issuer">
+                  <div class="cert__body">
+                    <div class="cert__top">
+                      <p class="cert__issuer">
                         {cert.emisor}
                         {cert.fecha && ` · ${cert.fecha}`}
+                        {` · ${cert.carga.valor} ${cert.carga.unidad}`}
                       </p>
                       <span class={`badge ${badgeDe(cert.estado)}`}>
                         {cert.estado}
                       </span>
                     </div>
-                    <h4 class="credential__title">{cert.titulo}</h4>
-                    <p class="visually-hidden">
-                      {cert.carga.valor} {cert.carga.unidad}
-                    </p>
-                    {cert.detalle && (
-                      <p class="credential__detail">{cert.detalle}</p>
-                    )}
+                    <h4 class="cert__title">{cert.titulo}</h4>
+                    {cert.detalle && <p class="cert__detail">{cert.detalle}</p>}
                     {cert.credencial && (
                       <a
-                        class="credential__link"
+                        class="cert__link"
                         href={cert.credencial}
                         target="_blank"
                         rel="noopener noreferrer"
                       >
-                        Ver credencial <span aria-hidden="true">↗</span>
+                        Verificar en Coursera <span aria-hidden="true">↗</span>
                       </a>
                     )}
                   </div>
                 </article>
               </li>
-            ))
-          }
-        </ul>
-      </div>
+            );
+          })
+        }
+      </ul>
+
+      {
+        enCurso.length > 0 && (
+          <>
+            <p class="formacion__sublabel reveal">En curso</p>
+            <ul class="certs-wip">
+              {enCurso.map((cert, i) => (
+                <li class="reveal" style={`--reveal-delay: ${i * 90}ms`}>
+                  <article class="cert-wip">
+                    <span class="cert__mark" aria-hidden="true">
+                      {cert.icono ? (
+                        <Icon name={cert.icono} />
+                      ) : (
+                        <span class="cert__logo" style={`--logo: url(${cert.logo})`} />
+                      )}
+                    </span>
+                    <div class="cert-wip__text">
+                      <h4 class="cert-wip__title">{cert.titulo}</h4>
+                      <p class="cert__issuer">
+                        {`${cert.emisor} · ${cert.carga.valor} ${cert.carga.unidad}`}
+                      </p>
+                    </div>
+                    <span class="badge badge--wip">{cert.estado}</span>
+                  </article>
+                </li>
+              ))}
+            </ul>
+          </>
+        )
+      }
+    </div>
+
+    <div class="formacion__block">
+      <h3 class="formacion__label reveal">Educación</h3>
+      <ol class="timeline">
+        {
+          estudios.map((estudio, i) => (
+            <li
+              class="timeline__item reveal"
+              style={`--reveal-delay: ${i * 90}ms`}
+            >
+              <p class="timeline__when">
+                {estudio.periodo}
+                {estudio.estado && (
+                  <span class="badge badge--wip">{estudio.estado}</span>
+                )}
+              </p>
+              <h4 class="timeline__title">{estudio.titulo}</h4>
+              <p class="timeline__where">{estudio.entidad}</p>
+              {estudio.nota && (
+                <p class="timeline__note">
+                  <span class="timeline__note-dot" aria-hidden="true" />
+                  {estudio.nota}
+                </p>
+              )}
+            </li>
+          ))
+        }
+      </ol>
     </div>
   </div>
+
+  <dialog
+    class="tech-dialog cert-dialog"
+    id="cert-dialog"
+    aria-labelledby="cert-dialog-title"
+  >
+    <div class="tech-dialog__inner cert-dialog__inner">
+      <button class="tech-dialog__close" type="button" aria-label="Cerrar">
+        <span aria-hidden="true">×</span>
+      </button>
+      <h3 class="cert-dialog__title" id="cert-dialog-title"></h3>
+      <img class="cert-dialog__img" alt="" decoding="async" />
+      <a
+        class="cert-dialog__verify"
+        href="#"
+        target="_blank"
+        rel="noopener noreferrer"
+        hidden
+      >
+        Verificar en Coursera <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+  </dialog>
 </section>
+
+<script>
+  import "../scripts/cert-viewer.js";
+</script>

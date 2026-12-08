@@ -46,11 +46,13 @@ const breadLinks = [
   ["breadcontrol.manuelcardenas.online", "https://breadcontrol.manuelcardenas.online"],
   ["github.com/Manuel151025/breadcontrol", "https://github.com/Manuel151025/breadcontrol"],
 ];
-// Verificación pública en Coursera (el mismo enlace de src/data/formacion.js).
-const googleAiLink = [
-  "coursera.org/verify/professional-cert/H1LCXVM8XO2D",
-  "https://www.coursera.org/verify/professional-cert/H1LCXVM8XO2D",
+// Verificación pública en Coursera (los mismos enlaces de src/data/formacion.js).
+const courseraLink = (code) => [
+  `coursera.org/verify/professional-cert/${code}`,
+  `https://www.coursera.org/verify/professional-cert/${code}`,
 ];
+const googleAiLink = courseraLink("H1LCXVM8XO2D");
+const ciberLink = courseraLink("V5YOP1ZWQGQJ");
 
 const content = {
   es: {
@@ -76,7 +78,7 @@ const content = {
     metrics: [
       ["3", "motores OCR en cascada"],
       ["386", "pruebas automáticas en CI"],
-      ["8", "cursos del Certificado Profesional de Google AI"],
+      ["2", "certificados profesionales de Google"],
     ],
     skills: [
       ["Backend", ["PHP 8", "Python", "FastAPI", "MySQL", "PostgreSQL", "APIs REST"]],
@@ -117,12 +119,17 @@ const content = {
     ],
     certs: [
       {
+        title: "Certificado Profesional de Ciberseguridad de Google",
+        issuer: "Google · Coursera",
+        date: "Dic 2026",
+        state: ["done", "Completado"],
+        link: ciberLink,
+      },
+      {
         title: "Certificado Profesional de Google AI",
-        issuer: "Google · Coursera · 8 cursos",
+        issuer: "Google · Coursera",
         date: "Nov 2026",
         state: ["done", "Completado"],
-        detail:
-          "IA aplicada a investigación, redacción, análisis de datos, y construcción y despliegue de apps.",
         link: googleAiLink,
       },
       {
@@ -132,8 +139,8 @@ const content = {
         state: ["done", "Completado"],
       },
       {
-        title: "Ciberseguridad y Análisis de Datos de Google",
-        issuer: "Google · Coursera · Certificados profesionales",
+        title: "Certificado Profesional de Análisis de Datos de Google",
+        issuer: "Google · Coursera",
         state: ["wip", "En curso"],
       },
     ],
@@ -166,7 +173,7 @@ const content = {
     metrics: [
       ["3", "cascading OCR engines"],
       ["386", "automated tests in CI"],
-      ["8", "courses in the Google AI Professional Certificate"],
+      ["2", "Google Professional Certificates"],
     ],
     skills: [
       ["Backend", ["PHP 8", "Python", "FastAPI", "MySQL", "PostgreSQL", "REST APIs"]],
@@ -207,12 +214,17 @@ const content = {
     ],
     certs: [
       {
+        title: "Google Cybersecurity Professional Certificate",
+        issuer: "Google · Coursera",
+        date: "Dec 2026",
+        state: ["done", "Completed"],
+        link: ciberLink,
+      },
+      {
         title: "Google AI Professional Certificate",
-        issuer: "Google · Coursera · 8 courses",
+        issuer: "Google · Coursera",
         date: "Nov 2026",
         state: ["done", "Completed"],
-        detail:
-          "Applied AI for research, writing, data analysis, and building and deploying apps.",
         link: googleAiLink,
       },
       {
@@ -222,8 +234,8 @@ const content = {
         state: ["done", "Completed"],
       },
       {
-        title: "Google Cybersecurity and Data Analytics Certificates",
-        issuer: "Google · Coursera · Professional Certificates",
+        title: "Google Data Analytics Professional Certificate",
+        issuer: "Google · Coursera",
         state: ["wip", "In progress"],
       },
     ],
@@ -390,6 +402,10 @@ ${fonts}
   .links { display: flex; flex-wrap: wrap; gap: 3pt 14pt; margin-top: 5pt; font: 400 6.8pt var(--font-mono); color: var(--ink); }
   .links a { display: inline-flex; align-items: center; gap: 3pt; padding-bottom: 0.6pt; border-bottom: 0.5pt solid var(--chip-line); }
   .links svg { width: 6.5pt; height: 6.5pt; color: var(--muted); }
+  /* Emisor y enlace de verificación en una sola línea: ninguno se parte. */
+  .row--meta { align-items: center; }
+  .row--meta .meta, .links--inline a { white-space: nowrap; }
+  .links--inline { flex-shrink: 0; margin-top: 1.5pt; }
 
   .cert + .cert { margin-top: 5pt; }
   .edu + .edu { margin-top: 4pt; }
@@ -449,9 +465,8 @@ ${fonts}
     .map(
       (cert) => `<div class="cert">
     <div class="row"><h3>${esc(cert.title)}</h3><span class="state state--${cert.state[0]}"><i></i>${cert.state[1]}</span></div>
-    <p class="meta">${esc(cert.issuer)}${cert.date ? ` · ${cert.date}` : ""}</p>
+    <div class="row row--meta"><p class="meta">${esc(cert.issuer)}${cert.date ? ` · ${cert.date}` : ""}</p>${cert.link ? `<p class="links links--inline"><a href="${cert.link[1]}">${icons.out}${cert.link[0]}</a></p>` : ""}</div>
     ${cert.detail ? `<p class="cert__detail">${esc(cert.detail)}</p>` : ""}
-    ${cert.link ? `<p class="links"><a href="${cert.link[1]}">${icons.out}${cert.link[0]}</a></p>` : ""}
   </div>`,
     )
     .join("")}
